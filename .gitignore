@@ -6,6 +6,9 @@
 !/archiveMangement/
 !/supabase/
 
+# Documentation
+!Architecture.md
+
 # And not the .gitignore file itself
 !.gitignore
 
