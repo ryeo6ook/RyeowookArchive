@@ -1,0 +1,60 @@
+<div class="lyric-card aura">
+  <div class="aura-bg"></div>
+  <div class="aura-content">
+    <p class="zh">越过冬天的花蕾 沐浴着春日的阳光</p>
+    <p class="ko">冬を越えた蕾が 春の陽をあびて</p>
+    <div class="song-box">
+       <span class="dot"></span>
+       <span class="name">樱花盛开时</span>
+    </div>
+  </div>
+</div>
+
+<style>
+.aura {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 50px;
+  background: #fff;
+  text-align: center;
+}
+/* 背景光晕效果 */
+.aura-bg {
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,183,197,0.2) 0%, rgba(182,193,255,0.1) 50%, transparent 100%);
+  filter: blur(40px);
+  animation: rotate 10s linear infinite;
+}
+@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.aura-content { position: relative; z-index: 1; }
+.aura .zh {
+  font-size: 1.6rem;
+  color: #333;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.aura .ko {
+  font-size: 1rem;
+  color: #999;
+  font-weight: 300;
+}
+.aura .song-box {
+  margin-top: 30px;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0,0,0,0.03);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.aura .dot {
+  width: 6px; height: 6px;
+  background: #ffb7c5;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.aura .name { font-size: 12px; color: #666; }
+</style>

@@ -1,0 +1,15 @@
+# Ignore everything in the root
+/*
+
+# But not these directories
+!/archive/
+!/archiveMangement/
+!/supabase/
+
+# And not the .gitignore file itself
+!.gitignore
+
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class

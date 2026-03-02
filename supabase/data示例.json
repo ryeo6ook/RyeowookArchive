@@ -1,0 +1,136 @@
+{
+  "days": [
+    {
+      "date": "2026-01-01",
+      "badges": {
+        "bubble": true,
+        "instagram": true,
+        "youtube": true,
+        "x": false
+      },
+      "cover": "",
+      "records": [
+        {
+          "id": "1771618828435",
+          "time": "",
+          "order": 2,
+          "title": {
+            "zh": "Ins",
+            "ko": "SUPER JUNIOR 26"
+          },
+          "media": [
+            {
+              "type": "image",
+              "url": "https://ryeo6ook.cc.cd/260101_Instagram_01.jpg"
+            },
+            {
+              "type": "video",
+              "text": "",
+              "url": "https://www.instagram.com/p/DS9JaVvCR0n/?igsh=aW40ZGxodGRqNTJ3"
+            }
+          ],
+          "contentHtml": "新加坡跨年后台",
+          "isFan": false
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "260216vienna",
+      "title": "sm classic维也纳",
+      "color": "#8a4fff",
+      "banner": "https://img.heliar.top/file/1771584859315_ryeowood_ins_260219_on_03.jpg",
+      "order": 0,
+      "records": [
+        {
+          "id": "1771576040068",
+          "date": "2026-02-16",
+          "time": "",
+          "order": 0,
+          "title": {
+            "zh": "小王子",
+            "ko": "어린 왕자"
+          },
+          "description": "",
+          "media": [
+            {
+              "type": "image",
+              "url": "https://ryeo6ook.cc.cd/260216_fancam_01.jpg"
+            },
+            {
+              "type": "video",
+              "text": "小王子",
+              "url": "https://b23.tv/KptUN9M"
+            }
+          ]
+        }
+      ],
+      "isFan": true
+    }
+  ],
+  "themes": [
+    {
+      "name": "Rucky draW 巧克力",
+      "data": {
+        "title": "巧克力色系",
+        "bannerImage": "https://ryeo6ook.cc.cd/260206_Instagram_02.jpg",
+        "css": "--primary: #795548; --primary-light: #d7ccc8; --bg: #ffffff; --card-bg: #f5f0ed; --text-main: #3e2723; --text-soft: #8d6e63; --border-light: #dcbfa6; --banner-bg: linear-gradient(135deg, #efebe9, #d7ccc8); --btn-bg: #f5f0ed; --btn-hover-bg: #efebe9; --btn-text: #3e2723;"
+      },
+      "order": 0
+    }
+  ],
+  "avatars": [
+    {
+      "name": "枕小狗",
+      "url": "https://ryeo6ook.cc.cd/260222_avatar_01.png"
+    }
+  ],
+  "members": [
+    {
+      "name": "金希澈",
+      "displayName": "希澈,金希澈",
+      "nicknames": [],
+      "avatar": "https://ryeo6ook.cc.cd/260224_avatar_01.jpeg"
+    }
+  ],
+  "bgm": [
+    {
+      "id": "little_price",
+      "name": "小王子",
+      "artist": "厉旭",
+      "url": "https://ryeo6ook.cc.cd/music/littleprice.mp3",
+      "cover": ""
+    }
+  ],
+  "lyrics": [
+    {
+      "song": "春日",
+      "songKo": "봄날",
+      "lines": [
+        {
+          "zh": "像那天一样吹起了温暖的风",
+          "ko": "그 날처럼 따뜻한 바람 불고"
+        }
+      ]
+    }
+  ],
+  "lyricStyles": [
+    {
+      "id": "text-style-1",
+      "color": "linear-gradient(135deg, #8a4fff 0%, #ff8aeb 100%)",
+      "subColor": "var(--text-soft)",
+      "fontStyle": "normal",
+      "fontWeight": "800",
+      "kaomoji": " ✧( ु•⌄• )"
+    },
+    {
+      "id": "text-style-2",
+      "color": "#0077be",
+      "subColor": "#5aa9e6",
+      "fontStyle": "italic",
+      "fontWeight": "700",
+      "kaomoji": " 💙"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <!-- PWA / Mobile Web App Config -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RW Admin">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='icon.jpg') }}">
+
+    <title>系统主页 - 厉旭档案管理后台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=20260228">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            display: block; /* Override admin.css flex */
+            padding: 0;
+            margin: 0;
+            background: #f4f4f9;
+        }
+        .home-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .home-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .markdown-body {
+            line-height: 1.6;
+            color: #333;
+            font-size: 16px;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            color: #0047AB;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        .markdown-body h1:first-child {
+            margin-top: 0;
+        }
+        .markdown-body p {
+            margin-bottom: 16px;
+        }
+        .markdown-body ul, .markdown-body ol {
+            padding-left: 20px;
+            margin-bottom: 16px;
+        }
+        .markdown-body a {
+            color: #0047AB;
+            text-decoration: none;
+        }
+        .markdown-body a:hover {
+            text-decoration: underline;
+        }
+        .action-bar {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .action-bar .btn {
+            min-width: 150px;
+            padding: 12px 24px;
+            font-size: 16px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            box-sizing: border-box;
+            line-height: normal;
+        }
+        .editor-container {
+            display: none;
+            margin-top: 30px;
+        }
+        .editor-container textarea {
+            width: 100%;
+            height: 300px;
+            font-family: monospace;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .home-container {
+                margin: 0;
+                padding: 15px;
+            }
+            .home-card {
+                padding: 20px;
+            }
+            .action-bar {
+                flex-direction: column;
+            }
+            .action-bar .btn {
+                width: 100%;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="role-{{ role }}">
+    <div class="home-container">
+        <div class="home-card">
+            <!-- 渲染后的 Markdown 内容 -->
+            <div id="content-view" class="markdown-body"></div>
+
+            <!-- 编辑器区域 (仅 Admin 可见并可触发) -->
+            {% if role == 'admin' %}
+            <div id="editor-view" class="editor-container">
+                <h3 style="margin-top:0; color: #0047AB;">编辑主页内容 (Markdown)</h3>
+                <textarea id="home-editor"></textarea>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button class="btn btn-warning" onclick="cancelEdit()" style="width: auto; margin: 0; font-size: 14px; padding: 10px 20px;">取消</button>
+                    <button class="btn btn-save" onclick="saveHomeConfig()" style="width: auto; margin: 0; font-size: 14px; padding: 10px 20px;">保存修改</button>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="action-bar">
+                <a href="{{ url_for('admin') }}" class="btn btn-add">进入控制台面板</a>
+                {% if role == 'admin' %}
+                <button class="btn btn-edit" id="edit-btn" onclick="startEdit()" style="margin: 0;">编辑主页</button>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn btn-danger" style="margin: 0;">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时渲染 Markdown
+        let currentContent = {{ content | tojson | safe }};
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMarkdown(currentContent);
+        });
+        
+        function renderMarkdown(mdText) {
+            document.getElementById('content-view').innerHTML = marked.parse(mdText);
+        }
+
+        {% if role == 'admin' %}
+        function startEdit() {
+            document.getElementById('content-view').style.display = 'none';
+            document.getElementById('editor-view').style.display = 'block';
+            document.getElementById('edit-btn').style.display = 'none';
+            
+            // 获取最新内容
+            fetch("{{ url_for('handle_home_config') }}")
+                .then(res => res.json())
+                .then(data => {
+                    if(data.success) {
+                        document.getElementById('home-editor').value = data.content;
+                        currentContent = data.content;
+                    }
+                })
+                .catch(err => {
+                    console.error("Fetch error:", err);
+                    document.getElementById('home-editor').value = currentContent;
+                });
+        }
+
+        function cancelEdit() {
+            document.getElementById('content-view').style.display = 'block';
+            document.getElementById('editor-view').style.display = 'none';
+            document.getElementById('edit-btn').style.display = 'inline-block';
+        }
+
+        function saveHomeConfig() {
+            const newContent = document.getElementById('home-editor').value;
+            fetch("{{ url_for('handle_home_config') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: newContent })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    alert('保存成功');
+                    currentContent = newContent;
+                    renderMarkdown(currentContent);
+                    cancelEdit();
+                } else {
+                    alert('保存失败: ' + (data.error || '未知错误'));
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('保存发生异常');
+            });
+        }
+        {% endif %}
+    </script>
+</body>
+</html>

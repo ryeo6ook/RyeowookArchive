@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    
+    <!-- PWA / Mobile Web App Config -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RW Archive">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <link rel="icon" type="image/jpeg" href="icon.jpg">
+
+    <title>厉旭行程 · ARCHIVE</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Poppins:wght@400;600;800&family=Noto+Color+Emoji&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/achive.css">
+</head>
+
+<body>
+
+    <div class="hero-banner" id="bannerContainer">
+        <div class="banner-content">
+            <h1 class="site-title"><span>RYEOWOOK</span> ARCHIVE</h1>
+        </div>
+    </div>
+
+    <div id="topicBar" class="topic-bar"></div>
+
+    <div class="header-section">
+        <div class="nav-arrow" onclick="changeMonth(-1)">‹</div>
+
+        <div class="month-display-wrapper" onclick="openMonthPicker()">
+            <div class="month-year-display" id="yearDisplay">2026</div>
+            <div class="month-display" id="bigMonth">--</div>
+        </div>
+
+        <div class="nav-arrow" onclick="changeMonth(1)">›</div>
+    </div>
+
+    <div class="calendar-wrapper">
+        <div class="calendar-container" id="calendarSwipeArea">
+            <div class="weekday-header">
+                <div>MON</div>
+                <div>TUE</div>
+                <div>WED</div>
+                <div>THU</div>
+                <div>FRI</div>
+                <div>SAT</div>
+                <div>SUN</div>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </div>
+    </div>
+
+    <!-- 歌词展示区域 -->
+    <div id="lyricsContainer" class="lyrics-container" title="点击切换歌词">
+        <div class="lyrics-content">
+            <div class="lyrics-line-ko" id="lyricsLineKo"></div>
+            <div class="lyrics-line-zh" id="lyricsLineZh"></div>
+        </div>
+        <div class="lyrics-divider" id="lyricsDivider"></div>
+        <div class="lyrics-source" id="lyricsSource"></div>
+    </div>
+
+    <!-- 在 detailOverlay 的内容区域替换原有的 filter-bar -->
+    <div id="detailOverlay" class="overlay">
+        <div class="close-btn" onclick="closeOverlay('detailOverlay')">×</div>
+        <div class="content-box">
+            <!-- 日期显示区域（专题/日期标题） -->
+            <div id="detailHeader">
+                <!-- 这里会被动态渲染 -->
+            </div>
+
+            <!-- 切换按钮移到日期下方 -->
+            <div class="source-toggle" id="sourceToggle"
+                style="display: none; justify-content: flex-end; margin: 8px 0 16px 0;">
+                <button class="toggle-source-btn" onclick="toggleSource()">
+                    <span class="toggle-text">R</span>
+                    <span class="toggle-icon">↺</span>
+                </button>
+            </div>
+
+            <!-- 记录列表 -->
+            <div id="recordsList"></div>
+        </div>
+    </div>
+
+    <div id="monthPickerOverlay" class="overlay" onclick="closeMonthPicker(event)">
+        <div class="month-picker-panel" onclick="event.stopPropagation()">
+            <div class="month-picker-header">
+                <div class="month-picker-title">选择月份</div>
+                <div class="year-nav">
+                    <button class="year-nav-btn" onclick="changePickerYear(-1)">‹</button>
+                    <span id="pickerYear">2026</span>
+                    <button class="year-nav-btn" onclick="changePickerYear(1)">›</button>
+                </div>
+            </div>
+            <div class="month-grid" id="monthGrid"></div>
+        </div>
+    </div>
+
+    <div id="themeOverlay" class="overlay" onclick="closeThemePanel(event)">
+        <div class="theme-panel" onclick="event.stopPropagation()">
+            <div class="theme-panel-header">
+                <div class="theme-panel-title">选择主题风格</div>
+                <div class="close-btn" style="position: static; width: 32px; height: 32px;" onclick="closeThemePanel()">
+                    ×</div>
+            </div>
+            <div id="themeList" class="theme-grid"></div>
+            <div class="reset-theme-btn" onclick="resetToDefaultTheme()">✨ 恢复默认风格</div>
+        </div>
+    </div>
+
+    <!-- 单条记录全屏详情浮层 -->
+    <div id="singleRecordOverlay" class="overlay">
+        <div class="close-btn" onclick="closeOverlay('singleRecordOverlay')">×</div>
+        <div class="content-box">
+            <div id="singleRecordContent">
+                <!-- 动态渲染单条记录详情 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div id="settingsOverlay" class="overlay" onclick="closeSettingsPanel(event)">
+        <div class="settings-panel" onclick="event.stopPropagation()">
+            <div class="settings-panel-header">
+                <div class="settings-panel-title">⚙️ 设置</div>
+                <div class="close-btn" style="position: static; width: 32px; height: 32px;"
+                    onclick="closeSettingsPanel()">×</div>
+            </div>
+            <div class="settings-content">
+                <!-- 头像设置 -->
+                <div class="settings-section">
+                    <div class="settings-section-title">头像设置</div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-label">
+                            <span>显示头像</span>
+                            <div class="toggle-switch" id="avatarToggle" onclick="toggleAvatarDisplay()"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item" id="avatarModeSection" style="display: none;">
+                        <div class="settings-item-label">头像模式</div>
+                        <div class="radio-group">
+                            <div class="radio-item" onclick="selectAvatarMode('specific')" data-mode="specific">
+                                <div class="radio-circle"></div>
+                                <div class="radio-text">📌 指定头像</div>
+                            </div>
+                            <div class="radio-item" onclick="selectAvatarMode('random')" data-mode="random">
+                                <div class="radio-circle"></div>
+                                <div class="radio-text">🎲 随机头像（每张卡片随机）</div>
+                            </div>
+                            <div class="radio-item" onclick="selectAvatarMode('scheduled')" data-mode="scheduled">
+                                <div class="radio-circle"></div>
+                                <div class="radio-text">🔄 定期更换</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 指定头像选择 -->
+                    <div class="settings-item" id="specificAvatarSection" style="display: none;">
+                        <div class="settings-item-label">选择头像</div>
+                        <div class="avatar-grid" id="avatarGrid"></div>
+                    </div>
+
+                    <!-- 定期更换设置 -->
+                    <div class="settings-item" id="scheduledAvatarSection" style="display: none;">
+                        <div class="settings-item-label">更换频率</div>
+                        <select class="frequency-select" id="frequencySelect" onchange="updateFrequency()">
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 日期显示设置 -->
+                <div class="settings-section">
+                    <div class="settings-section-title">日期显示</div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-label">
+                            <span>显示日期（年月日）</span>
+                            <div class="toggle-switch" id="dateToggle" onclick="toggleDateDisplay()"></div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-soft); margin-top: 8px;">
+
+                        </div>
+                    </div>
+                </div>
+                <!-- 音乐设置 -->
+                <div class="settings-section music-toggle-section">
+                    <div class="settings-section-title">音乐设置</div>
+
+                    <div class="settings-item">
+                        <div class="settings-item-label">
+                            <span>背景音乐 🎵</span>
+                            <div class="toggle-switch" id="musicToggle" onclick="toggleMusic()"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" onclick="event.stopPropagation()">
+    </div>
+    <!-- 背景音乐播放器 -->
+    <audio id="bgmPlayer" loop style="display: none;"></audio>
+
+    <!-- 悬浮菜单按钮 -->
+    <div id="floatingMenuBtn" class="floating-menu-btn">
+        <div class="floating-menu-icon">🍇</div>
+    </div>
+
+    <!-- 悬浮菜单面板 -->
+    <div id="floatingMenuPanel" class="overlay" onclick="closeFloatingMenu(event)">
+        <div class="floating-menu-content" onclick="event.stopPropagation()">
+            <div class="music-panel-header">
+                <div class="music-panel-title">🍇</div>
+                <div class="close-btn" style="position: static; width: 32px; height: 32px;" onclick="closeFloatingMenu()">×</div>
+            </div>
+            <div class="menu-grid">
+                <div class="menu-item" onclick="openMenuAction('settings')">
+                    <div class="menu-item-icon">⚙️</div>
+                    <div class="menu-item-text">设置</div>
+                </div>
+                <div class="menu-item" onclick="openMenuAction('theme')">
+                    <div class="menu-item-icon">🎨</div>
+                    <div class="menu-item-text">主题</div>
+                </div>
+                <div class="menu-item" onclick="openMenuAction('refresh')">
+                    <div class="menu-item-icon">☁️</div>
+                    <div class="menu-item-text" data-action="refresh">拉取数据</div>
+                    <div class="menu-item-subtext" id="lastUpdateTimeDisplay"></div>
+                </div>
+                <div class="menu-item" onclick="openMenuAction('music')">
+                    <div class="menu-item-icon">🎵</div>
+                    <div class="menu-item-text">音乐播放</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音乐详情面板 -->
+    <div id="musicPanel" class="overlay" onclick="closeMusicPanel(event)">
+        <div class="music-panel" onclick="event.stopPropagation()">
+            <div class="music-panel-header">
+                <div class="music-panel-title">🎵 背景音乐</div>
+                <div class="close-btn" style="position: static; width: 32px; height: 32px;" onclick="closeMusicPanel()">
+                    ×</div>
+            </div>
+
+            <div class="music-current" id="currentMusicDisplay">
+                <div class="music-current-cover" id="currentMusicCover">
+                    <img src="" alt="cover" id="musicCoverImg">
+                </div>
+                <div class="music-current-info">
+                    <div class="music-current-name" id="currentMusicName">未播放</div>
+                    <div class="music-current-artist" id="currentMusicArtist">-</div>
+                </div>
+            </div>
+
+            <div class="music-controls">
+                <button class="music-control-btn" onclick="playPreviousBgm()" title="上一首">⏮</button>
+                <button class="music-control-btn play-pause" id="playPauseBtn" onclick="togglePlayPause()">▶</button>
+                <button class="music-control-btn" onclick="playNextBgm()" title="下一首">⏭</button>
+                <button class="music-control-btn" onclick="toggleShuffle()" id="shuffleBtn" title="随机播放">🔀</button>
+            </div>
+
+            <div class="music-playlist">
+                <div class="music-playlist-title">播放列表</div>
+                <div id="musicPlaylist" class="music-playlist-list"></div>
+            </div>
+        </div>
+    </div>
+    <input type="file" id="localDataUploader" accept="application/json" style="display: none;"
+        onchange="handleLocalDataFile(event)">
+
+    <script src="js/achive.js"></script>
+</body>
+
+</html>

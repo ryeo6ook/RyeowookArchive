@@ -1,0 +1,16 @@
+{
+  "name": "厉旭行程 · ARCHIVE",
+  "short_name": "RW Archive",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8a4fff",
+  "icons": [
+    {
+      "src": "icon.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

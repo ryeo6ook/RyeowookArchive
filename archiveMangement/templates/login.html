@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    
+    <!-- PWA / Mobile Web App Config -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RW Admin">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='icon.jpg') }}">
+
+    <title>后台管理 - 登录</title>
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            /* Super Junior 应援色宝蓝色系渐变背景 */
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 背景装饰模糊圆球 */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+        }
+        body::before {
+            width: 400px;
+            height: 400px;
+            /* 宝蓝色光晕 */
+            background: rgba(0, 71, 171, 0.25);
+            top: -100px;
+            left: -100px;
+        }
+        body::after {
+            width: 350px;
+            height: 350px;
+            /* 浅宝蓝/天蓝光晕 */
+            background: rgba(37, 99, 235, 0.25);
+            bottom: -50px;
+            right: -50px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+            perspective: 1000px;
+        }
+
+        /* 网站大标题 */
+        .site-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #0047AB; /* 标题使用深宝蓝色 */
+            text-shadow: 0 2px 8px rgba(255,255,255,0.5);
+        }
+        .site-header h1 {
+            font-size: 32px;
+            margin: 0 0 8px 0;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .site-header p {
+            font-size: 15px;
+            margin: 0;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        /* 卡片玻璃拟态风格 */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 40px 35px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+            transition: all 0.4s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12), 0 8px 20px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #4a4a4a;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            color: #333;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        input::placeholder {
+            color: #aaa;
+        }
+
+        input:focus {
+            border-color: #2563EB;
+            background: #fff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 71, 171, 0.15);
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 14px;
+            /* 宝蓝色渐变 */
+            background: linear-gradient(135deg, #2563EB 0%, #0047AB 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 71, 171, 0.3);
+            margin-top: 5px;
+        }
+
+        button.submit-btn:hover {
+            background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 71, 171, 0.4);
+        }
+
+        button.submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 注册按钮定制渐变色 - 使用青蓝色区分 */
+        button.btn-register {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+        }
+        
+        button.btn-register:hover {
+            background: linear-gradient(135deg, #7dd3fc 0%, #0284c7 100%);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+        }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .toggle-link a {
+            color: #0047AB;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+            border-bottom: 1px dashed transparent;
+        }
+        
+        .toggle-link a:hover {
+            color: #003380;
+            border-bottom-color: #003380;
+        }
+
+        .flash-message {
+            color: #d83b3b;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            background: rgba(255, 230, 230, 0.8);
+            padding: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #ff4d4d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- 网站大标题 -->
+        <div class="site-header fade-in">
+            <h1>✨ 厉旭档案库 ✨</h1>
+            <p>Ryeowook Archive</p>
+        </div>
+
+        <!-- 登录卡片 -->
+        <div id="login-card" class="card fade-in delay-1">
+            <h2>欢迎回来 💙</h2>
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <input type="text" name="username" placeholder="👤 用户名" required autofocus>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="🔑 密码" required>
+                </div>
+                <button type="submit" class="submit-btn">登 录</button>
+            </form>
+            
+            <div class="toggle-link">
+                还没有账号？ <a onclick="toggleForm()">注册成为 Fan 用户</a>
+            </div>
+        </div>
+
+        <!-- 注册卡片 -->
+        <div id="register-card" class="card hidden fade-in delay-1">
+            <h2>🌟 Fan 用户注册</h2>
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <input type="text" name="username" placeholder="👤 用户名" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="📧 邮箱" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="🔑 密码" required>
+                </div>
+                <button type="submit" class="submit-btn btn-register">注 册</button>
+            </form>
+            
+            <div class="toggle-link">
+                已有账号？ <a onclick="toggleForm()">返回登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleForm() {
+            const loginCard = document.getElementById('login-card');
+            const registerCard = document.getElementById('register-card');
+            
+            if (loginCard.classList.contains('hidden')) {
+                // 当前是注册，切换到登录
+                loginCard.classList.remove('hidden');
+                registerCard.classList.add('hidden');
+                // 重置动画
+                loginCard.style.animation = 'none';
+                loginCard.offsetHeight; /* trigger reflow */
+                loginCard.style.animation = null; 
+            } else {
+                // 当前是登录，切换到注册
+                loginCard.classList.add('hidden');
+                registerCard.classList.remove('hidden');
+                // 重置动画
+                registerCard.style.animation = 'none';
+                registerCard.offsetHeight; /* trigger reflow */
+                registerCard.style.animation = null; 
+            }
+        }
+    </script>
+</body>
+</html>
